@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Testing Resource Model — CRI Profile</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      background: #f5f5f3;
+      color: #1a1a18;
+      padding: 2rem;
+    }
+
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      border: 0.5px solid #d3d1c7;
+      padding: 2rem 2.5rem 2.5rem;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 500;
+      color: #1a1a18;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #888780;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: #888780;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 1.75rem 0 0.75rem;
+    }
+
+    .scenario-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .scenario-btn {
+      font-size: 12px;
+      padding: 5px 14px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 0.5px solid #b4b2a9;
+      background: #fff;
+      color: #5f5e5a;
+      font-family: inherit;
+      transition: background 0.1s;
+    }
+    .scenario-btn:hover { background: #f1efe8; }
+    .scenario-btn.active {
+      background: #e6f1fb;
+      color: #185fa5;
+      border-color: transparent;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 0.85rem;
+    }
+    .slider-label {
+      font-size: 13px;
+      color: #5f5e5a;
+      width: 200px;
+      flex-shrink: 0;
+    }
+    .slider-val {
+      font-size: 13px;
+      font-weight: 500;
+      min-width: 56px;
+      text-align: right;
+      color: #1a1a18;
+    }
+    input[type=range] {
+      flex: 1;
+      height: 4px;
+      accent-color: #185fa5;
+      cursor: pointer;
+    }
+
+    .highlight-bar {
+      background: #e6f1fb;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .highlight-text {
+      font-size: 13px;
+      color: #185fa5;
+      flex: 1;
+    }
+    .delta-badge {
+      font-size: 12px;
+      font-weight: 500;
+      background: #fcebeb;
+      color: #a32d2d;
+      border-radius: 6px;
+      padding: 2px 10px;
+    }
+    .delta-badge.neutral {
+      background: #f1efe8;
+      color: #5f5e5a;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .metric {
+      background: #f1efe8;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .metric-label {
+      font-size: 12px;
+      color: #5f5e5a;
+      margin-bottom: 4px;
+    }
+    .metric-value {
+      font-size: 22px;
+      font-weight: 500;
+      color: #1a1a18;
+    }
+    .metric-sub {
+      font-size: 11px;
+      color: #888780;
+      margin-top: 4px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+      color: #5f5e5a;
+      margin-bottom: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-line {
+      width: 22px;
+      height: 2px;
+      background: #185fa5;
+      display: inline-block;
+    }
+    .legend-line.dashed {
+      background: none;
+      border-top: 2px dashed #993c1d;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      margin-bottom: 0.5rem;
+    }
+
+    .assumption-note {
+      font-size: 12px;
+      color: #888780;
+      margin-top: 0.5rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid #d3d1c7;
+      margin: 1.75rem 0;
+    }
+
+    .footer {
+      font-size: 11px;
+      color: #b4b2a9;
+      margin-top: 2rem;
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body { padding: 1rem; }
+      .page { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Control Testing Resource Model</h1>
+  <p class="subtitle">Scaling from key controls to full population — CRI Profile, 262 total controls</p>
+
+  <p class="section-title">Scenarios</p>
+  <div class="scenario-row">
+    <button class="scenario-btn" onclick="setScenario(57)" id="btn-57">57 — current (key only)</button>
+    <button class="scenario-btn" onclick="setScenario(130)" id="btn-130">130 — mid-point</button>
+    <button class="scenario-btn" onclick="setScenario(200)" id="btn-200">200 — expanded</button>
+    <button class="scenario-btn" onclick="setScenario(262)" id="btn-262">262 — full population</button>
+  </div>
+
+  <div class="slider-row">
+    <span class="slider-label">Controls tested</span>
+    <input type="range" min="57" max="262" value="57" step="1" id="ctrl-count" oninput="update()">
+    <span class="slider-val" id="ctrl-count-out">57</span>
+  </div>
+
+  <div class="highlight-bar" id="highlight">
+    <span class="highlight-text" id="highlight-text"></span>
+    <span class="delta-badge" id="delta-badge"></span>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric">
+      <div class="metric-label">Total testing hours</div>
+      <div class="metric-value" id="m-hours">—</div>
+      <div class="metric-sub">Tester time only</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Control owner burden</div>
+      <div class="metric-value" id="m-owner">—</div>
+      <div class="metric-sub">Across all owners</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">FTEs needed</div>
+      <div class="metric-value" id="m-fte">—</div>
+      <div class="metric-sub">Within testing window</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Elapsed months (1 FTE)</div>
+      <div class="metric-value" id="m-months">—</div>
+      <div class="metric-sub">Dedicated to testing</div>
+    </div>
+  </div>
+
+  <div class="chart-legend">
+    <span class="legend-item"><span class="legend-line"></span>Tester hours (left axis)</span>
+    <span class="legend-item"><span class="legend-line dashed"></span>FTEs needed (right axis)</span>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="scaleChart" role="img" aria-label="Line chart showing how testing hours and FTE requirements scale as control count increases from 57 to 262.">Hours and FTE requirements increase linearly with control count.</canvas>
+  </div>
+
+  <hr class="divider">
+
+  <p class="section-title">Adjust assumptions</p>
+
+  <div class="slider-row">
+    <span class="slider-label">Hours per control (avg)</span>
+    <input type="range" min="4" max="16" value="8" step="1" id="hrs-per" oninput="update()">
+    <span class="slider-val" id="hrs-per-out">8 hrs</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-label">Testing window (months)</span>
+    <input type="range" min="3" max="12" value="12" step="1" id="window" oninput="update()">
+    <span class="slider-val" id="window-out">12 mo</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-label">Tester capacity (% on testing)</span>
+    <input type="range" min="20" max="100" value="60" step="5" id="capacity" oninput="update()">
+    <span class="slider-val" id="capacity-out">60%</span>
+  </div>
+
+  <p class="assumption-note">Owner burden assumes ~2 hrs per control for evidence gathering and response. FTE calc uses 160 hrs/month × capacity %.</p>
+
+  <p class="footer">Generated via Cowork · CRI Profile Operating Effectiveness Model</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  let chart;
+
+  function getVals() {
+    return {
+      n: parseInt(document.getElementById('ctrl-count').value),
+      hpc: parseInt(document.getElementById('hrs-per').value),
+      win: parseInt(document.getElementById('window').value),
+      cap: parseInt(document.getElementById('capacity').value) / 100
+    };
+  }
+
+  function calc(n, hpc, win, cap) {
+    const testerHrs = n * hpc;
+    const ownerHrs = n * 2;
+    const hrsPerFtePerWindow = 160 * cap * win;
+    const ftes = testerHrs / hrsPerFtePerWindow;
+    const months = testerHrs / (160 * cap);
+    return { testerHrs, ownerHrs, ftes, months };
+  }
+
+  function update() {
+    const { n, hpc, win, cap } = getVals();
+
+    document.getElementById('ctrl-count-out').textContent = n;
+    document.getElementById('hrs-per-out').textContent = hpc + ' hrs';
+    document.getElementById('window-out').textContent = win + ' mo';
+    document.getElementById('capacity-out').textContent = Math.round(cap * 100) + '%';
+
+    const base = calc(57, hpc, win, cap);
+    const cur = calc(n, hpc, win, cap);
+
+    document.getElementById('m-hours').textContent = Math.round(cur.testerHrs).toLocaleString() + ' hrs';
+    document.getElementById('m-owner').textContent = Math.round(cur.ownerHrs).toLocaleString() + ' hrs';
+    document.getElementById('m-fte').textContent = cur.ftes.toFixed(1);
+    document.getElementById('m-months').textContent = cur.months.toFixed(1);
+
+    const badge = document.getElementById('delta-badge');
+    if (n === 57) {
+      document.getElementById('highlight-text').textContent = 'Baseline: current key controls only.';
+      badge.textContent = 'baseline';
+      badge.className = 'delta-badge neutral';
+    } else {
+      const pct = Math.round(((cur.testerHrs - base.testerHrs) / base.testerHrs) * 100);
+      const fteDelta = (cur.ftes - base.ftes).toFixed(1);
+      document.getElementById('highlight-text').textContent =
+        '+' + (n - 57) + ' controls vs. current baseline — ' + pct + '% more tester hours, +' + fteDelta + ' FTE within the window.';
+      badge.textContent = '+' + pct + '%';
+      badge.className = 'delta-badge';
+    }
+
+    updateChart(hpc, win, cap, n);
+    highlightBtn(n);
+  }
+
+  function setScenario(val) {
+    document.getElementById('ctrl-count').value = val;
+    update();
+  }
+
+  function highlightBtn(n) {
+    [57, 130, 200, 262].forEach(v => {
+      const b = document.getElementById('btn-' + v);
+      if (b) b.className = 'scenario-btn' + (v === n ? ' active' : '');
+    });
+  }
+
+  function buildChartData(hpc, win, cap) {
+    const labels = [], hoursData = [], fteData = [];
+    for (let i = 57; i <= 262; i += 5) {
+      labels.push(i);
+      const c = calc(i, hpc, win, cap);
+      hoursData.push(Math.round(c.testerHrs));
+      fteData.push(parseFloat(c.ftes.toFixed(2)));
+    }
+    return { labels, hoursData, fteData };
+  }
+
+  function updateChart(hpc, win, cap) {
+    const { labels, hoursData, fteData } = buildChartData(hpc, win, cap);
+    if (!chart) {
+      chart = new Chart(document.getElementById('scaleChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Tester hours',
+              data: hoursData,
+              borderColor: '#185FA5',
+              backgroundColor: 'rgba(24,95,165,0.07)',
+              yAxisID: 'y',
+              tension: 0,
+              pointRadius: 0,
+              borderWidth: 2,
+              fill: true
+            },
+            {
+              label: 'FTEs needed',
+              data: fteData,
+              borderColor: '#993C1D',
+              backgroundColor: 'transparent',
+              yAxisID: 'y2',
+              tension: 0,
+              pointRadius: 0,
+              borderWidth: 2,
+              borderDash: [5, 3]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              title: { display: true, text: 'Number of controls tested', font: { size: 11 }, color: '#888' },
+              ticks: { maxTicksLimit: 10, color: '#888', font: { size: 11 } },
+              grid: { color: 'rgba(128,128,128,0.1)' }
+            },
+            y: {
+              title: { display: true, text: 'Tester hours', font: { size: 11 }, color: '#185fa5' },
+              ticks: { color: '#185fa5', font: { size: 11 }, callback: v => v.toLocaleString() },
+              grid: { color: 'rgba(128,128,128,0.1)' }
+            },
+            y2: {
+              position: 'right',
+              title: { display: true, text: 'FTEs', font: { size: 11 }, color: '#993c1d' },
+              ticks: { color: '#993c1d', font: { size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    } else {
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = hoursData;
+      chart.data.datasets[1].data = fteData;
+      chart.update('none');
+    }
+  }
+
+  update();
+</script>
+</body>
+</html>
